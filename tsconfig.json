@@ -1,8 +1,14 @@
 {
   "compilerOptions": {
-    "target": "esnext",
-    "lib": ["ESNext", "DOM"],
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
     "typeRoots": [
       "./node_modules/@types",
       "./node_modules/@figma"
@@ -10,6 +16,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"]
-    },
-  }
+    }
+  },
+  "include": ["src"]
 }

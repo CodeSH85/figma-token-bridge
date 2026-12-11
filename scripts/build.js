@@ -1,72 +1,83 @@
 import * as esbuild from 'esbuild'
 import fs from 'node:fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { compileSass } from './compileSass.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const outDir = path.resolve(__dirname, '../dist')
+const scssFilePath = path.resolve(__dirname, '../src/styles/style.scss')
+const uiEntryPoint = fs.existsSync(path.resolve(__dirname, '../src/ui.tsx'))
+  ? './src/ui.tsx'
+  : './src/ui.ts'
 
 const isWatchMode = process.argv.includes('--watch')
 
-const scssFilePath = path.resolve(__dirname, '../src/styles/style.scss')
+function injectCodeAssets(html, css, js) {
+  return html
+    .replace('</head>', `<style>${css}</style></head>`)
+    .replace('</body>', `<script>${js}</script></body>`)
+}
+
+const figmaBundlePlugin = {
+  name: 'figma-bundle-output',
+  setup(build) {
+    build.onEnd(async(result) => {
+      if (result.errors.length > 0 || !result.outputFiles) {
+        return
+      }
+      const code = result.outputFiles.find(f => f.path.endsWith('main.js'))?.text || ''
+      const ui = result.outputFiles.find(f => f.path.endsWith('ui.js'))?.text || ''
+      const html = result.outputFiles.find(f => f.path.endsWith('.html'))?.text || ''
+      const css = await compileSass(scssFilePath)
+      const finalHtml = injectCodeAssets(html, css, ui)
+
+      fs.mkdirSync(outDir, { recursive: true })
+      fs.writeFileSync(path.join(outDir, 'ui.html'), finalHtml)
+      fs.writeFileSync(path.join(outDir, 'code.js'), code)
+      console.log('✅ Build complete!')
+    })
+  }
+}
 
 const buildOptions = {
-	entryPoints: [
-		'./src/main.ts',
-		'./src/ui.ts',
-		'./src/index.html'
-	],
+  entryPoints: [
+    './src/main.ts',
+    uiEntryPoint,
+    './src/index.html'
+  ],
   outdir: './dist',
   alias: {
     '@': path.resolve(__dirname, '../src')
   },
-	minify: true,
+  jsx: 'automatic',
+  minify: !isWatchMode,
   bundle: true,
   treeShaking: true,
-
-	assetNames: 'assets/[name]',
-	loader: {
-		'.html': 'file'
-	},
-  target: 'es2016',
-	write: false,
-	external: []
+  assetNames: 'assets/[name]',
+  loader: {
+    '.html': 'file'
+  },
+  target: 'es2018',
+  write: false,
+  external: [],
+  plugins: [figmaBundlePlugin]
 }
 
-function injectCodeAssets(html, css, js) {
-	return html
-		.replace('</head>', `<style>${css}</style></head>`)
-    .replace('</body>', `<script>${js}</script></body>`)
-}
-
-async function build() {
-	try {
-    const result = await esbuild.build(buildOptions)
-    const code = result.outputFiles.find(f => f.path.endsWith('main.js'))?.text || ''
-    const ui = result.outputFiles.find(f => f.path.endsWith('ui.js'))?.text || ''
-    const html = result.outputFiles.find(f => f.path.endsWith('.html'))?.text || ''
-    const css = await compileSass(scssFilePath)
-
-    const finalHtml = injectCodeAssets(html, css, ui)
-
-    fs.mkdirSync(outDir, { recursive: true })
-    await Promise.all([
-      fs.writeFileSync(path.join(outDir, 'ui.html'), finalHtml),
-      fs.writeFileSync(path.join(outDir, 'code.js'), code)
-    ])
-    console.log('✅ Build complete!')
+async function run() {
+  try {
+    if (isWatchMode) {
+      const ctx = await esbuild.context(buildOptions)
+      await ctx.watch()
+      console.log('👀 Watching for changes...')
+    } else {
+      await esbuild.build(buildOptions)
+    }
   } catch(err) {
     console.error('❌ Build failed:', err)
+    process.exit(1)
   }
 }
 
-if (isWatchMode) {
-  esbuild.context(buildOptions).then(ctx => {
-    ctx.watch()
-    console.log('👀 Watching for changes...')
-  })
-} else {
-  build()
-}
+run()
