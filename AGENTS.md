@@ -4,7 +4,7 @@ This file provides repository-specific guidance for coding agents working on thi
 
 ## Project Overview
 
-This repository extends the existing Figma color palette generator (`palette-maker`) into a Design Token Import and Export plugin while keeping the legacy Palette Generator as a secondary tab.
+This repository (`figma-token-bridge`, plugin display name **Token Bridge**) is a Figma Design Token Import and Export plugin that also preserves the legacy Palette Generator as a secondary tab.
 The plugin has three top-level tabs: **Import**, **Export**, and **Palette Generator**.
 The Import workflow parses W3C Design Tokens Community Group (DTCG) 2025.10 JSON files, displays tokens in an interactive hierarchical tree with validation status and overwrite indicators, and converts valid selected tokens into Figma Variables with partial-success support.
 The Export workflow displays local Figma Variable Collections, Modes, and Variables in a selectable tree and exports selected variables back to DTCG 2025.10 JSON files (single `.tokens.json` or `.zip` bundle).

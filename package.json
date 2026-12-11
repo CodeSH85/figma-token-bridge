@@ -1,7 +1,7 @@
 {
-  "name": "palette-maker",
+  "name": "figma-token-bridge",
   "version": "1.0.0",
-  "description": "Your Figma Plugin",
+  "description": "Figma plugin to import and export W3C DTCG 2025.10 design tokens and Figma Variables",
   "main": "code.js",
   "type": "module",
   "scripts": {
