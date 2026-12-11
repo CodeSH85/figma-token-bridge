@@ -581,10 +581,11 @@ export function ImportTab({
 
                       {mapping.mode === 'merge-into-collection' && (
                         <label className="field-label">
-                          <span>Target Mode</span>
+                          <span>Target Mode (blank = default)</span>
                           <input
                             type="text"
                             className="input-text"
+                            placeholder="Default mode"
                             value={mapping.targetModeName}
                             onChange={e => setMapping(prev => ({
                               ...prev,
