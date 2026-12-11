@@ -1,40 +1,45 @@
-Below are the steps to get your plugin running. You can also find instructions at:
+# Token Bridge (`figma-token-bridge`)
 
-  https://www.figma.com/plugin-docs/plugin-quickstart-guide/
+A Figma plugin for importing and exporting design tokens using the W3C Design Tokens Community Group (DTCG) 2025.10 specification, with full support for Figma Variables and a built-in Palette Generator.
 
-This plugin template uses Typescript and NPM, two standard tools in creating JavaScript applications.
+## Features
 
-First, download Node.js which comes with NPM. This will allow you to install TypeScript and other
-libraries. You can find the download link here:
+- **DTCG 2025.10 Support**: Parses and exports `$value`, group-inherited `$type`, `$description`, `$deprecated`, `$extensions`, `$root`, `$extends`, `$ref`, and `{group.token}` aliases.
+- **Multiple Token Types**:
+  - `color` (sRGB, Display P3, OKLCH, HSL, Lab, LCH, and other CSS Color 4 spaces converted to Figma sRGB `RGBA` with gamut-clamp warnings, plus legacy hex fallback).
+  - `dimension` and `spacing` (`px` and `rem` with configurable root font size).
+  - `typography` (expanded into scoped child Figma Variables: `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`).
+  - `fontFamily`, `fontWeight`, `number`, `string`, and `boolean`.
+- **Import -> Preview -> Convert**:
+  - Multi-file JSON drag-and-drop and file picker with isolated error handling.
+  - Interactive hierarchical token tree showing name, type, value preview, `new` / `overwrite` / `conflict` badges, and validation status.
+  - Configurable Collection and Mode mapping (one Collection per file, files as Modes in one Collection, or merge into one Collection).
+  - Two-pass conversion with in-place variable overwrite, strict type-mismatch protection, cross-file alias binding, and partial-success reporting.
+- **Export**:
+  - Select local Variable Collections, groups, or individual variables in a tri-state tree.
+  - Automatically infers DTCG `$type` from Figma `VariableScope` and preserves `{alias}` references (with an option to resolve external aliases to concrete values).
+  - Downloads a single `.tokens.json` file or a `.zip` archive when exporting multiple Collections/Modes.
+- **Palette Generator**:
+  - Generates color swatch rectangles on the Figma canvas from selected `COLOR` variables.
 
-  https://nodejs.org/en/download/
+## Development
 
-Next, install TypeScript using the command:
+```bash
+pnpm install
+pnpm run tsc:build
+pnpm run lint
+pnpm test
+pnpm run esbuild:build
+```
 
-  npm install -g typescript
+For development with automatic rebuilds:
 
-Finally, in the directory of your plugin, get the latest type definitions for the plugin API by running:
+```bash
+pnpm run esbuild:watch
+```
 
-  npm install --save-dev @figma/plugin-typings
+## Loading in Figma Desktop
 
-If you are familiar with JavaScript, TypeScript will look very familiar. In fact, valid JavaScript code
-is already valid Typescript code.
-
-TypeScript adds type annotations to variables. This allows code editors such as Visual Studio Code
-to provide information about the Figma API while you are writing code, as well as help catch bugs
-you previously didn't notice.
-
-For more information, visit https://www.typescriptlang.org/
-
-Using TypeScript requires a compiler to convert TypeScript (code.ts) into JavaScript (code.js)
-for the browser to run.
-
-We recommend writing TypeScript code using Visual Studio code:
-
-1. Download Visual Studio Code if you haven't already: https://code.visualstudio.com/.
-2. Open this directory in Visual Studio Code.
-3. Compile TypeScript to JavaScript: Run the "Terminal > Run Build Task..." menu item,
-    then select "npm: watch". You will have to do this again every time
-    you reopen Visual Studio Code.
-
-That's it! Visual Studio Code will regenerate the JavaScript file every time you save.
+1. Run `pnpm run esbuild:build` to generate `dist/code.js` and `dist/ui.html`.
+2. In Figma Desktop, open **Plugins -> Development -> Import plugin from manifest...**.
+3. Select `manifest.json` from this repository.
