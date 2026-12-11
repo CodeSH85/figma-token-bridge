@@ -201,4 +201,28 @@ describe('convertTokensToFigmaVariables', () => {
       id: existingColor.id
     })
   })
+
+  it('writes into existing collection default mode without adding extra modes when targetModeName is empty', async() => {
+    const col = mock.createCollection('Primitives')
+    col.renameMode(col.defaultModeId, 'Value')
+
+    const { summary } = await convertTokensToFigmaVariables([
+      {
+        tokenId: 't-1',
+        fileId: 'f1',
+        path: 'spacing.base',
+        figmaName: 'spacing/base',
+        targetCollectionName: 'Primitives',
+        targetModeName: '',
+        figmaType: 'FLOAT',
+        scopes: ['GAP'],
+        normalizedValue: { kind: 'float', value: 8, unit: 'px' },
+        importStatus: 'valid'
+      }
+    ])
+
+    expect(summary.createdCount).toBe(1)
+    expect(col.modes).toHaveLength(1)
+    expect(col.modes[0].name).toBe('Value')
+  })
 })

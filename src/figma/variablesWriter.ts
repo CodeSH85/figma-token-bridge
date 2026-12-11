@@ -71,7 +71,7 @@ export async function convertTokensToFigmaVariables(
     modeName: string
   ): { collection?: VariableCollection, modeId?: string, error?: string } => {
     const cleanCollectionName = collectionName.trim() || 'Tokens'
-    const cleanModeName = modeName.trim() || 'Mode 1'
+    const cleanModeName = modeName.trim()
 
     let collection = collectionByName.get(cleanCollectionName)
     if (!collection) {
@@ -83,6 +83,10 @@ export async function convertTokensToFigmaVariables(
         const message = err instanceof Error ? err.message : 'Failed to create Variable Collection.'
         return { error: message }
       }
+    }
+
+    if (!cleanModeName) {
+      return { collection, modeId: collection.defaultModeId }
     }
 
     const existingMode = collection.modes.find(m => m.name === cleanModeName)

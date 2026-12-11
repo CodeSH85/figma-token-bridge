@@ -244,12 +244,12 @@ export function getTargetForToken(
   if (mapping.mode === 'merge-into-collection') {
     return {
       collectionName: mapping.targetCollectionName.trim() || 'Tokens',
-      modeName: mapping.targetModeName.trim() || 'Mode 1'
+      modeName: mapping.targetModeName.trim()
     }
   }
   return {
     collectionName: (mapping.fileCollectionNames[token.fileId] || defaultName).trim() || 'Tokens',
-    modeName: (mapping.fileModeNames[token.fileId] || 'Mode 1').trim() || 'Mode 1'
+    modeName: ''
   }
 }
 
