@@ -3,13 +3,16 @@ import stylistic from '@stylistic/eslint-plugin'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-	{
-		files: ['**/*.{js,ts,jsx,tsx}'],
-		plugins: {
-			'@stylistic': stylistic
-		},
-		rules: {
-			'@stylistic/quotes': ['error', 'single', { 'avoidEscape': true }],
+  {
+    ignores: ['dist/**', 'node_modules/**']
+  },
+  {
+    files: ['**/*.{js,ts,jsx,tsx}'],
+    plugins: {
+      '@stylistic': stylistic
+    },
+    rules: {
+      '@stylistic/quotes': ['error', 'single', { 'avoidEscape': true }],
       '@stylistic/key-spacing': ['error', { 'beforeColon': false, 'afterColon': true, 'mode': 'strict' }],
       '@stylistic/block-spacing': ['error', 'always'],
       '@stylistic/array-bracket-spacing': ['error', 'never'],
@@ -37,7 +40,7 @@ export default defineConfig([
       '@stylistic/no-whitespace-before-property': 'error',
       '@stylistic/no-mixed-spaces-and-tabs': 'error',
       '@stylistic/no-multiple-empty-lines': ['error', { 'max': 1, 'maxEOF': 0 }]
-		}
-	},
+    }
+  },
   tseslint.configs.recommended
 ])
