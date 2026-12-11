@@ -15,9 +15,11 @@ const uiEntryPoint = fs.existsSync(path.resolve(__dirname, '../src/ui.tsx'))
 const isWatchMode = process.argv.includes('--watch')
 
 function injectCodeAssets(html, css, js) {
+  const safeCss = css.replace(/<\/style/gi, '<\\/style')
+  const safeJs = js.replace(/<\/script/gi, '<\\/script')
   return html
-    .replace('</head>', `<style>${css}</style></head>`)
-    .replace('</body>', `<script>${js}</script></body>`)
+    .replace('</head>', () => `<style>${safeCss}</style></head>`)
+    .replace('</body>', () => `<script>${safeJs}</script></body>`)
 }
 
 const figmaBundlePlugin = {
