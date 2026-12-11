@@ -1,12 +1,5 @@
-import type { PostMessage } from '../types/index'
+import type { PluginToUiMessage } from '@/types'
 
-/**
- *
- * @param {PostMessage} messageObj
- * @returns
- */
-export function postMessageToUI(messageObj: PostMessage): void {
-	const { name } = messageObj
-	if (!name || typeof name !== 'string') return
-	figma.ui.postMessage(messageObj)
+export function postMessageToUI(message: PluginToUiMessage): void {
+  figma.ui.postMessage(message)
 }
