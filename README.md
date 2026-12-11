@@ -1,4 +1,4 @@
-# Token Bridge (`figma-token-bridge`)
+# figma-token-bridge
 
 A Figma plugin for importing and exporting design tokens using the W3C Design Tokens Community Group (DTCG) 2025.10 specification, with full support for Figma Variables and a built-in Palette Generator.
 
